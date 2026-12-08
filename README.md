@@ -4,6 +4,22 @@ Goal-driven ROS 2 inspection agent with a web UI. It uses Ollama for planning
 and tool search, MCP to run read-only ROS 2 queries, SQLite for run state, and
 Phoenix for tracing.
 
+```mermaid
+flowchart LR
+    UI["Web UI<br/>(FastAPI)"] -->|task| P["plan_and_schedule<br/>Ollama + tool search"]
+    OS[("OpenSearch<br/>tool catalog<br/>k-NN + BM25")] -.-> P
+    P --> A{"approval<br/>(human review)"}
+    A -->|revise| P
+    A -->|approved| E["execute_plan<br/>read-only MCP tools"]
+    E <-->|queries| R(("ROS 2 graph"))
+    E --> J["join"]
+    J -->|replan| P
+    J --> F["finish<br/>result"]
+    F --> UI
+    DB[("SQLite<br/>run state")] -.- A
+    PH["Phoenix traces"] -.- E
+```
+
 ## Quick start
 
 Run the app directly on the ROS 2 host. Use Ubuntu 24.04, ROS 2 Jazzy, and
